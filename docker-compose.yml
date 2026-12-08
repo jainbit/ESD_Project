@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: academic-erp-postgres
+    environment:
+      POSTGRES_DB: esd_erp_34
+      POSTGRES_USER: ${DB_USERNAME:-harshjain}
+      POSTGRES_PASSWORD: ${DOCKER_DB_PASSWORD:-esd_erp_pass}
+    ports:
+      # Mapped to 5433 on host so it never clashes with local Homebrew Postgres on 5432
+      - "5433:5432"
+    volumes:
+      - esd_pgdata:/var/lib/postgresql
+      - ./database/create_faculty_timetable.sql:/docker-entrypoint-initdb.d/01-create.sql:ro
+      - ./database/alter_faculty_timetable.sql:/docker-entrypoint-initdb.d/02-alter.sql:ro
+      - ./database/insert_faculty_timetable.sql:/docker-entrypoint-initdb.d/03-insert.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-harshjain} -d esd_erp_34"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: academic-erp-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://db:5432/esd_erp_34
+      DB_USERNAME: ${DB_USERNAME:-harshjain}
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:-esd_erp_pass}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET:-esd-lab4-faculty-timetable-jwt-secret-key-2026-must-be-at-least-32-bytes}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-not-configured}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-not-configured}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: academic-erp-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  esd_pgdata:
