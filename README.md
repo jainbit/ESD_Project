@@ -12,8 +12,8 @@ Enterprise Software Development (ESD) Mini Project implementing **Problem Statem
 - **Deliverable #1 (Software):**
   - Google OAuth 2.0 login (`prompt=select_account`) with **RBAC** separating **Admin** (`ADMIN`) and **Normal User / Faculty** (`FACULTY`) roles using separate Google email accounts.
   - Strict validation and centralized exception handling (`@RestControllerAdvice` + Spring Security `401`/`403` JSON handlers) ensuring expected errors return `400`/`401`/`403`/`404`/`409`, never `500`.
-- **Deliverable #2 (Database Design — Single PDF):**
-  - [Database_Design_3_4.pdf](file:///Users/harshjain/Downloads/ESD_Lab4/docs/Database_Design_3_4.pdf) containing the conceptual UML class diagram, logical Object-Relational (OR) mapping, and implementation SQL scripts:
+- **Deliverable #2 (Database Scripts):**
+  - Modular PostgreSQL scripts:
     - [create_faculty_timetable.sql](file:///Users/harshjain/Downloads/ESD_Lab4/database/create_faculty_timetable.sql)
     - [alter_faculty_timetable.sql](file:///Users/harshjain/Downloads/ESD_Lab4/database/alter_faculty_timetable.sql)
     - [insert_faculty_timetable.sql](file:///Users/harshjain/Downloads/ESD_Lab4/database/insert_faculty_timetable.sql)
@@ -29,17 +29,19 @@ ESD_Lab4/
 ├── README.md
 ├── NOTES.md
 ├── .env.example
+├── docker-compose.yml
+├── start.sh
 ├── database/
 │   ├── create_faculty_timetable.sql
 │   ├── alter_faculty_timetable.sql
 │   └── insert_faculty_timetable.sql
-├── docs/
-│   ├── database_design.html
-│   └── Database_Design_3_4.pdf
 ├── backend/                  # Spring Boot 3.4 + Security/OAuth2 + JPA + PostgreSQL
+│   ├── Dockerfile
 │   ├── pom.xml
 │   └── src/
 └── frontend/                 # React 19 + Vite + React Router
+    ├── Dockerfile
+    ├── nginx.conf
     ├── package.json
     └── src/
 ```
